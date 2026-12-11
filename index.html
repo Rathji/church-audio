@@ -121,9 +121,10 @@ footer { color: var(--muted); font-size: .9rem; }
   </header>
 
   <section class="quick" aria-label="Key settings">
-    <div><strong>Laptop volume 33%</strong><span>Keeps the box's knob from driving the system too loud.</span></div>
+    <div><strong>Laptop volume 25%</strong><span>Keeps the box's knob from driving the system too loud.</span></div>
     <div><strong>Yellow cord into the top STEREO / MONO jack</strong><span>3.5 mm end in the laptop headphone jack.</span></div>
     <div><strong>Box VOLUME starts at MIN</strong><span>Raise slowly. About the middle worked.</span></div>
+    <div><strong>Wall audio panel at max</strong><span>Turn the audio all the way up on the wall control panel.</span></div>
     <div class="video"><strong>HDMI to the projector</strong><span>Picture only. Sound goes through the box.</span></div>
     <div class="stop"><strong>Not the Loudspeaker Level Input</strong><span>That jack is for speaker outputs.</span></div>
   </section>
@@ -132,13 +133,14 @@ footer { color: var(--muted); font-size: .9rem; }
     <div class="panel">
       <div class="row">
         <h2>Setup steps</h2>
-        <span class="progress" id="progress">0 of 7 done</span>
+        <span class="progress" id="progress">0 of 8 done</span>
       </div>
       <ol class="steps" id="steps">
         <li class="step" data-seg="box"><input type="checkbox" id="s1"><label for="s1"><b>Turn the box's VOLUME knob to MIN</b><small>Do this before connecting anything.</small></label></li>
-        <li class="step" data-seg="laptop"><input type="checkbox" id="s2"><label for="s2"><b>Set the laptop volume to 33%</b><small>The box's knob then cannot push the level too high.</small></label></li>
+        <li class="step" data-seg="laptop"><input type="checkbox" id="s2"><label for="s2"><b>Set the laptop volume to 25%</b><small>The box's knob then cannot push the level too high.</small></label></li>
         <li class="step" data-seg="audio-in"><input type="checkbox" id="s3"><label for="s3"><b>Yellow cord: laptop to box</b><small>3.5 mm end into the laptop's headphone jack. The right-angle 1/4&quot; plug goes into the top STEREO / MONO jack under Auxiliary Line Level Inputs. <span class="warn">Not the Loudspeaker Level Input at top left.</span></small></label></li>
         <li class="step" data-seg="audio-out"><input type="checkbox" id="s4"><label for="s4"><b>Box to sound system</b><small>The box's thick black cord ends in an XLR plug. Join it to the XLR extension cable, which runs to the sound system's input.</small></label></li>
+        <li class="step" data-seg="audio-out"><input type="checkbox" id="s8"><label for="s8"><b>Turn the audio to max on the wall control panel</b><small>The audio control panel on the wall sets the room level. With it at max, the box's VOLUME knob does the adjusting.</small></label></li>
         <li class="step" data-seg="video"><input type="checkbox" id="s5"><label for="s5"><b>HDMI: laptop to projector</b><small>Carries the picture.</small></label></li>
         <li class="step" data-seg="box"><input type="checkbox" id="s6"><label for="s6"><b>Play, then raise the box's VOLUME slowly</b><small>About the middle of the knob worked.</small></label></li>
         <li class="step" data-seg="box"><input type="checkbox" id="s7"><label for="s7"><b>Set the HUM switch to the quieter position</b><small>Try both positions and keep the one with less hum.</small></label></li>
@@ -161,7 +163,7 @@ footer { color: var(--muted); font-size: .9rem; }
           <g class="seg" data-seg="laptop">
             <rect class="box" x="20" y="170" width="150" height="100" rx="6"/>
             <text class="t-title" x="95" y="205" text-anchor="middle">Laptop</text>
-            <text class="t-sm" x="95" y="228" text-anchor="middle">Volume 33%</text>
+            <text class="t-sm" x="95" y="228" text-anchor="middle">Volume 25%</text>
             <text class="t-sm t-muted" x="95" y="250" text-anchor="middle">headphone jack</text>
           </g>
           <g class="seg" data-seg="audio-in">
@@ -185,7 +187,8 @@ footer { color: var(--muted); font-size: .9rem; }
             <text class="t-sm t-muted" x="684" y="252" text-anchor="middle">XLR coupling</text>
             <rect class="box" x="790" y="170" width="150" height="100" rx="6"/>
             <text class="t-title" x="865" y="205" text-anchor="middle">Sound system</text>
-            <text class="t-sm t-muted" x="865" y="228" text-anchor="middle">XLR input</text>
+            <text class="t-sm" x="865" y="228" text-anchor="middle">Wall panel: max</text>
+            <text class="t-sm t-muted" x="865" y="250" text-anchor="middle">XLR input</text>
           </g>
           <text class="t-sm t-muted" x="20" y="312">Audio runs left to right along the bottom row. Video runs along the top.</text>
         </svg>
@@ -281,8 +284,8 @@ footer { color: var(--muted); font-size: .9rem; }
         <summary>Too quiet</summary>
         <ul>
           <li>Raise the box's VOLUME first.</li>
-          <li>If the knob is at maximum, raise the laptop above 33% in small steps.</li>
-          <li>Raise the level of that input on the sound system if you can reach it.</li>
+          <li>If the knob is at maximum, raise the laptop above 25% in small steps.</li>
+          <li>Check that the audio is at max on the wall control panel.</li>
         </ul>
       </details>
       <details>
@@ -296,7 +299,7 @@ footer { color: var(--muted); font-size: .9rem; }
         <summary>Distorted or far too loud</summary>
         <ul>
           <li>Confirm the cord is not in the Loudspeaker Level Input.</li>
-          <li>Bring the laptop back to 33% and the box's VOLUME down, then raise the knob slowly.</li>
+          <li>Bring the laptop back to 25% and the box's VOLUME down, then raise the knob slowly.</li>
         </ul>
       </details>
     </div>
@@ -362,7 +365,7 @@ footer { color: var(--muted); font-size: .9rem; }
     top:    { cls: "use", title: "Top STEREO / MONO jack", text: "The yellow cord's right-angle 1/4\" plug goes here. The box mixes left and right into one mono signal for the sound system." },
     bottom: { cls: "", title: "Second STEREO / MONO jack", text: "A second 1/4\" line-level input. The working setup used the top jack." },
     hum:    { cls: "", title: "HUM switch", text: "Connects or lifts the shield ground between the inputs and the output. Try both positions and leave it where the hum is lowest." },
-    vol:    { cls: "", title: "VOLUME knob", text: "Master level going to the sound system. Start at MIN before connecting, play the laptop, then raise slowly. About the middle worked with the laptop at 33%." }
+    vol:    { cls: "", title: "VOLUME knob", text: "Master level going to the sound system. Start at MIN before connecting, play the laptop, then raise slowly. About the middle worked with the laptop at 25%." }
   };
   var info = document.getElementById("partinfo");
   var parts = Array.prototype.slice.call(document.querySelectorAll("#face .part"));
