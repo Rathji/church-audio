@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Crab Box laptop hookup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one reading column; the wiring diagram sits beside the checklist on wide screens and above it on phones. */
+:root {
+  --bg: #eef1f5;
+  --surface: #ffffff;
+  --ink: #172230;
+  --muted: #566475;
+  --line: #cdd5df;
+  --cord: #a87200;      /* the yellow audio cord */
+  --video: #2a68ad;     /* HDMI */
+  --stop: #b3372f;      /* do not use */
+  --ok: #2a7548;
+  --font-display: "Barlow Semi Condensed", "Arial Narrow", Arial, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", Helvetica, Arial, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111822; --surface: #19222e; --ink: #e6ebf1; --muted: #9ba8b7; --line: #2d3949;
+    --cord: #f0b429; --video: #74abe8; --stop: #ef7d73; --ok: #62c08c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111822; --surface: #19222e; --ink: #e6ebf1; --muted: #9ba8b7; --line: #2d3949;
+  --cord: #f0b429; --video: #74abe8; --stop: #ef7d73; --ok: #62c08c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 56px; display: flex; flex-direction: column; gap: 28px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: 2.1rem; font-weight: 700; letter-spacing: .01em; }
+h2 { font-size: 1.45rem; font-weight: 600; }
+h3 { font-size: 1.1rem; font-weight: 600; }
+p { margin: 0; max-width: 65ch; }
+a { color: var(--video); }
+.lede { color: var(--muted); margin-top: 8px; }
+.eyebrow { font-family: var(--font-display); font-weight: 600; letter-spacing: .12em; text-transform: uppercase; font-size: .82rem; color: var(--cord); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.quick { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.quick div { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--cord); border-radius: 8px; padding: 12px 14px; }
+.quick div.video { border-left-color: var(--video); }
+.quick div.stop { border-left-color: var(--stop); }
+.quick strong { display: block; font-family: var(--font-display); font-size: 1.08rem; }
+.quick span { color: var(--muted); font-size: .93rem; }
+.setup { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .setup { grid-template-columns: minmax(0, 1fr); } .setup .diagram-panel { order: -1; } }
+ol.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.step { display: grid; grid-template-columns: auto 1fr; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.step:hover, .step.active { border-color: var(--cord); }
+.step.active { box-shadow: inset 3px 0 0 var(--cord); }
+.step input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--ok); cursor: pointer; }
+.step label { cursor: pointer; }
+.step b { font-weight: 600; }
+.step small { display: block; color: var(--muted); font-size: .9rem; }
+.step.done b { text-decoration: line-through; text-decoration-color: var(--muted); }
+.warn { color: var(--stop); font-weight: 600; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+button { font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--video); outline-offset: 2px; }
+.progress { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .93rem; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; height: auto; min-width: 640px; }
+figcaption { color: var(--muted); font-size: .9rem; max-width: 65ch; }
+svg text { font-family: var(--font-body); fill: currentColor; }
+svg .t-title { font-family: var(--font-display); font-weight: 600; font-size: 15px; }
+svg .t-sm { font-size: 12px; }
+svg .t-muted { fill: var(--muted); }
+svg .box { fill: var(--bg); stroke: currentColor; stroke-width: 1.5; }
+svg .cord { stroke: var(--cord); } svg .t-cord { fill: var(--cord); font-weight: 600; }
+svg .video { stroke: var(--video); } svg .t-video { fill: var(--video); font-weight: 600; }
+svg .xlr { stroke: currentColor; }
+svg .stopmark { stroke: var(--stop); } svg .t-stop { fill: var(--stop); font-weight: 600; }
+svg .wire { fill: none; stroke-width: 4; stroke-linecap: round; }
+.wiring .seg { transition: opacity .15s; }
+.wiring.has-active .seg { opacity: .28; }
+.wiring.has-active .seg.active { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .wiring .seg { transition: none; } }
+.face .part { cursor: pointer; }
+.face .part .hit { fill: transparent; stroke: transparent; stroke-width: 1.5; }
+.face .part:hover .hit, .face .part.active .hit { stroke: var(--video); stroke-dasharray: 4 3; }
+.face .jack { fill: var(--surface); stroke: currentColor; stroke-width: 1.5; }
+.face .use { stroke: var(--cord); stroke-width: 3; }
+.face .avoid { stroke: var(--stop); stroke-width: 2; }
+.partinfo { border-left: 4px solid var(--video); padding: 8px 14px; background: var(--bg); border-radius: 0 8px 8px 0; min-height: 4.6em; }
+.partinfo.use { border-left-color: var(--cord); }
+.partinfo.avoid { border-left-color: var(--stop); }
+.partinfo h3 { margin-bottom: 2px; }
+details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; }
+details + details { margin-top: 8px; }
+summary { cursor: pointer; font-weight: 600; }
+details ul { margin: 8px 0 2px; padding-left: 20px; max-width: 65ch; }
+details li + li { margin-top: 4px; }
+.notes { margin: 0; padding-left: 20px; max-width: 65ch; }
+.notes li + li { margin-top: 6px; }
+footer { color: var(--muted); font-size: .9rem; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">Emtech EJ-8 &ldquo;Crab Box&rdquo;</div>
+    <h1>Laptop audio and video through the sound system</h1>
+    <p class="lede">A tested setup: laptop sound through the EJ-8 Multi-Input Adapter Box into the sound system, and laptop picture over HDMI to the projector.</p>
+  </header>
+
+  <section class="quick" aria-label="Key settings">
+    <div><strong>Laptop volume 33%</strong><span>Keeps the box's knob from driving the system too loud.</span></div>
+    <div><strong>Yellow cord into the top STEREO / MONO jack</strong><span>3.5 mm end in the laptop headphone jack.</span></div>
+    <div><strong>Box VOLUME starts at MIN</strong><span>Raise slowly. About the middle worked.</span></div>
+    <div class="video"><strong>HDMI to the projector</strong><span>Picture only. Sound goes through the box.</span></div>
+    <div class="stop"><strong>Not the Loudspeaker Level Input</strong><span>That jack is for speaker outputs.</span></div>
+  </section>
+
+  <section class="setup">
+    <div class="panel">
+      <div class="row">
+        <h2>Setup steps</h2>
+        <span class="progress" id="progress">0 of 7 done</span>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="step" data-seg="box"><input type="checkbox" id="s1"><label for="s1"><b>Turn the box's VOLUME knob to MIN</b><small>Do this before connecting anything.</small></label></li>
+        <li class="step" data-seg="laptop"><input type="checkbox" id="s2"><label for="s2"><b>Set the laptop volume to 33%</b><small>The box's knob then cannot push the level too high.</small></label></li>
+        <li class="step" data-seg="audio-in"><input type="checkbox" id="s3"><label for="s3"><b>Yellow cord: laptop to box</b><small>3.5 mm end into the laptop's headphone jack. The right-angle 1/4&quot; plug goes into the top STEREO / MONO jack under Auxiliary Line Level Inputs. <span class="warn">Not the Loudspeaker Level Input at top left.</span></small></label></li>
+        <li class="step" data-seg="audio-out"><input type="checkbox" id="s4"><label for="s4"><b>Box to sound system</b><small>The box's thick black cord ends in an XLR plug. Join it to the XLR extension cable, which runs to the sound system's input.</small></label></li>
+        <li class="step" data-seg="video"><input type="checkbox" id="s5"><label for="s5"><b>HDMI: laptop to projector</b><small>Carries the picture.</small></label></li>
+        <li class="step" data-seg="box"><input type="checkbox" id="s6"><label for="s6"><b>Play, then raise the box's VOLUME slowly</b><small>About the middle of the knob worked.</small></label></li>
+        <li class="step" data-seg="box"><input type="checkbox" id="s7"><label for="s7"><b>Set the HUM switch to the quieter position</b><small>Try both positions and keep the one with less hum.</small></label></li>
+      </ol>
+      <div class="row"><span class="progress">Select a step to highlight it in the diagram.</span><button type="button" id="reset">Clear checklist</button></div>
+    </div>
+
+    <div class="panel diagram-panel">
+      <h2>Wiring</h2>
+      <figure>
+        <div class="scroll">
+        <svg class="wiring" id="wiring" viewBox="0 0 960 330" role="img" aria-label="Laptop headphone jack connects by the yellow cord to the top STEREO / MONO jack on the EJ-8. The EJ-8's XLR cord joins an XLR extension that runs to the sound system. HDMI runs separately from the laptop to the projector.">
+          <g class="seg" data-seg="video">
+            <rect class="box" x="380" y="20" width="170" height="64" rx="6"/>
+            <text class="t-title" x="465" y="48" text-anchor="middle">Projector</text>
+            <text class="t-sm t-muted" x="465" y="68" text-anchor="middle">HDMI input</text>
+            <path class="wire video" d="M95 170 V52 H380"/>
+            <text class="t-sm t-video" x="238" y="42" text-anchor="middle">HDMI (picture)</text>
+          </g>
+          <g class="seg" data-seg="laptop">
+            <rect class="box" x="20" y="170" width="150" height="100" rx="6"/>
+            <text class="t-title" x="95" y="205" text-anchor="middle">Laptop</text>
+            <text class="t-sm" x="95" y="228" text-anchor="middle">Volume 33%</text>
+            <text class="t-sm t-muted" x="95" y="250" text-anchor="middle">headphone jack</text>
+          </g>
+          <g class="seg" data-seg="audio-in">
+            <path class="wire cord" d="M170 220 H380"/>
+            <text class="t-sm t-cord" x="275" y="205" text-anchor="middle">Yellow cord</text>
+            <text class="t-sm t-muted" x="275" y="242" text-anchor="middle">3.5 mm to 1/4&quot;</text>
+            <text class="t-sm t-muted" x="275" y="260" text-anchor="middle">into top STEREO / MONO</text>
+          </g>
+          <g class="seg" data-seg="box">
+            <rect class="box" x="380" y="170" width="170" height="100" rx="6"/>
+            <text class="t-title" x="465" y="205" text-anchor="middle">EJ-8 adapter box</text>
+            <text class="t-sm" x="465" y="228" text-anchor="middle">VOLUME: MIN, then up</text>
+            <text class="t-sm t-muted" x="465" y="250" text-anchor="middle">HUM: quieter position</text>
+          </g>
+          <g class="seg" data-seg="audio-out">
+            <path class="wire xlr" d="M550 220 H672"/>
+            <rect class="box" x="672" y="208" width="24" height="24" rx="4"/>
+            <path class="wire xlr" d="M696 220 H790"/>
+            <text class="t-sm" x="611" y="205" text-anchor="middle">box's XLR cord</text>
+            <text class="t-sm" x="743" y="205" text-anchor="middle">XLR extension</text>
+            <text class="t-sm t-muted" x="684" y="252" text-anchor="middle">XLR coupling</text>
+            <rect class="box" x="790" y="170" width="150" height="100" rx="6"/>
+            <text class="t-title" x="865" y="205" text-anchor="middle">Sound system</text>
+            <text class="t-sm t-muted" x="865" y="228" text-anchor="middle">XLR input</text>
+          </g>
+          <text class="t-sm t-muted" x="20" y="312">Audio runs left to right along the bottom row. Video runs along the top.</text>
+        </svg>
+        </div>
+        <figcaption>Sound and picture take separate paths: sound through the yellow cord, the box and the XLR run; picture over HDMI.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>What is on the box</h2>
+    <p>Select a jack or control to see what it is for.</p>
+    <figure>
+      <div class="scroll">
+      <svg class="face" id="face" viewBox="0 0 760 270" role="img" aria-label="EJ-8 face, left to right: Loudspeaker Level Input and binding posts, then the Auxiliary Line Level Inputs (RCA pair, 3.5 mm pair, two 1/4 inch STEREO / MONO jacks), then the HUM switch and VOLUME knob.">
+        <rect class="box" x="10" y="10" width="740" height="250" rx="12"/>
+        <g class="part" data-part="loud" tabindex="0" role="button" aria-label="Loudspeaker Level Input">
+          <rect class="hit" x="24" y="26" width="150" height="104" rx="8"/>
+          <text class="t-sm t-stop" x="99" y="46" text-anchor="middle">LOUDSPEAKER</text>
+          <text class="t-sm t-stop" x="99" y="61" text-anchor="middle">LEVEL INPUT</text>
+          <circle class="jack avoid" cx="99" cy="97" r="17"/>
+          <path class="stopmark" stroke-width="2" d="M87 85 L111 109 M111 85 L87 109"/>
+        </g>
+        <g class="part" data-part="posts" tabindex="0" role="button" aria-label="Shield and Signal binding posts">
+          <rect class="hit" x="24" y="148" width="150" height="98" rx="8"/>
+          <circle class="jack" cx="72" cy="186" r="12"/>
+          <circle class="jack" cx="126" cy="186" r="12"/>
+          <text class="t-sm t-muted" x="72" y="226" text-anchor="middle">SHIELD</text>
+          <text class="t-sm t-muted" x="126" y="226" text-anchor="middle">SIGNAL</text>
+        </g>
+        <line x1="190" y1="30" x2="190" y2="240" stroke="var(--line)" stroke-width="1.5"/>
+        <text class="t-title" x="360" y="44" text-anchor="middle">AUXILIARY LINE LEVEL INPUTS</text>
+        <g class="part" data-part="rca" tabindex="0" role="button" aria-label="RCA pair">
+          <rect class="hit" x="206" y="58" width="92" height="188" rx="8"/>
+          <circle class="jack" cx="252" cy="104" r="12"/><circle cx="252" cy="104" r="4" fill="currentColor"/>
+          <circle class="jack" cx="252" cy="172" r="12"/><circle cx="252" cy="172" r="4" fill="currentColor"/>
+          <text class="t-sm t-muted" x="252" y="226" text-anchor="middle">RCA pair</text>
+        </g>
+        <g class="part" data-part="mini" tabindex="0" role="button" aria-label="3.5 mm pair">
+          <rect class="hit" x="310" y="58" width="92" height="188" rx="8"/>
+          <circle class="jack" cx="356" cy="104" r="8"/>
+          <circle class="jack" cx="356" cy="172" r="8"/>
+          <text class="t-sm t-muted" x="356" y="226" text-anchor="middle">3.5 mm pair</text>
+        </g>
+        <g class="part" data-part="top" tabindex="0" role="button" aria-label="Top STEREO / MONO jack, the one to use">
+          <rect class="hit" x="414" y="58" width="116" height="90" rx="8"/>
+          <circle class="jack use" cx="472" cy="104" r="17"/>
+          <text class="t-sm t-cord" x="472" y="76" text-anchor="middle">USE THIS ONE</text>
+          <text class="t-sm t-muted" x="472" y="140" text-anchor="middle">STEREO / MONO</text>
+        </g>
+        <g class="part" data-part="bottom" tabindex="0" role="button" aria-label="Second STEREO / MONO jack">
+          <rect class="hit" x="414" y="152" width="116" height="94" rx="8"/>
+          <circle class="jack" cx="472" cy="186" r="17"/>
+          <text class="t-sm t-muted" x="472" y="226" text-anchor="middle">STEREO / MONO</text>
+        </g>
+        <line x1="546" y1="30" x2="546" y2="240" stroke="var(--line)" stroke-width="1.5"/>
+        <g class="part" data-part="hum" tabindex="0" role="button" aria-label="HUM switch">
+          <rect class="hit" x="558" y="58" width="74" height="188" rx="8"/>
+          <rect class="jack" x="583" y="110" width="24" height="52" rx="5"/>
+          <rect x="587" y="114" width="16" height="22" rx="3" fill="currentColor"/>
+          <text class="t-sm" x="595" y="226" text-anchor="middle">HUM</text>
+        </g>
+        <g class="part" data-part="vol" tabindex="0" role="button" aria-label="VOLUME knob">
+          <rect class="hit" x="640" y="58" width="98" height="188" rx="8"/>
+          <circle class="jack" cx="689" cy="136" r="30"/>
+          <line x1="689" y1="136" x2="668" y2="157" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+          <text class="t-sm t-muted" x="656" y="186" text-anchor="middle">MIN</text>
+          <text class="t-sm" x="689" y="226" text-anchor="middle">VOLUME</text>
+        </g>
+      </svg>
+      </div>
+      <figcaption>Schematic of the EJ-8 face, drawn from a description of the unit and not to scale. The box's attached XLR output cord is not shown.</figcaption>
+    </figure>
+    <div class="partinfo use" id="partinfo" aria-live="polite">
+      <h3>Top STEREO / MONO jack</h3>
+      <p>The yellow cord's right-angle 1/4&quot; plug goes here. The box mixes left and right into one mono signal for the sound system.</p>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>If something goes wrong</h2>
+    <div>
+      <details>
+        <summary>No sound</summary>
+        <ul>
+          <li>Check that every plug is pushed in fully, and that the yellow cord is in the top STEREO / MONO jack.</li>
+          <li>Check that the laptop is playing through its headphone jack and is not muted. With HDMI connected, a laptop often switches its sound output to the projector; switch it back to headphones in the laptop's sound settings.</li>
+          <li>Turn up the box's VOLUME, then the sound system's level for that input.</li>
+          <li>Still nothing: unplug the box from the XLR run and test that input with a microphone to confirm the sound system itself works.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Too quiet</summary>
+        <ul>
+          <li>Raise the box's VOLUME first.</li>
+          <li>If the knob is at maximum, raise the laptop above 33% in small steps.</li>
+          <li>Raise the level of that input on the sound system if you can reach it.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Hum or buzz</summary>
+        <ul>
+          <li>Move the HUM switch to the other position and keep whichever is quieter.</li>
+          <li>If it persists, try running the laptop on battery with the charger unplugged.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Distorted or far too loud</summary>
+        <ul>
+          <li>Confirm the cord is not in the Loudspeaker Level Input.</li>
+          <li>Bring the laptop back to 33% and the box's VOLUME down, then raise the knob slowly.</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Notes</h2>
+    <ul class="notes">
+      <li>The EJ-8 is passive: it needs no batteries or power cord.</li>
+      <li>The box cannot take a microphone as a source. It is for line-level and speaker-level devices only.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>References: <a href="https://www.manualsdir.com/manuals/345966/emtech-electronics-ej-8.html">Emtech EJ-8 user manual</a> &middot; <a href="https://manualmachine.com/emtechelectronics/ej8/1470680-user-manual">manual, alternate copy</a> &middot; <a href="https://tech.churchofjesuschrist.org/wiki/Crab_Box">Crab Box, Church TechWiki</a>. The headphone-output and battery tips under &ldquo;If something goes wrong&rdquo; are general practice and are not from the manual.</p>
+  </footer>
+</main>
+<script>
+(function () {
+  var KEY = "crabbox-steps-v1";
+  var steps = Array.prototype.slice.call(document.querySelectorAll(".step"));
+  var wiring = document.getElementById("wiring");
+  var progress = document.getElementById("progress");
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+
+  function save() {
+    var out = {};
+    steps.forEach(function (li) { var c = li.querySelector("input"); if (c.checked) out[c.id] = 1; });
+    try { localStorage.setItem(KEY, JSON.stringify(out)); } catch (e) {}
+  }
+  function refresh() {
+    var n = 0;
+    steps.forEach(function (li) { var on = li.querySelector("input").checked; li.classList.toggle("done", on); if (on) n++; });
+    progress.textContent = n + " of " + steps.length + " done";
+  }
+  function highlight(li) {
+    steps.forEach(function (s) { s.classList.toggle("active", s === li); });
+    var seg = li ? li.getAttribute("data-seg") : null;
+    wiring.classList.toggle("has-active", !!seg);
+    Array.prototype.forEach.call(wiring.querySelectorAll(".seg"), function (g) {
+      g.classList.toggle("active", g.getAttribute("data-seg") === seg);
+    });
+  }
+  steps.forEach(function (li) {
+    var c = li.querySelector("input");
+    c.checked = !!saved[c.id];
+    c.addEventListener("change", function () { save(); refresh(); });
+    li.addEventListener("click", function () { highlight(li); });
+    c.addEventListener("focus", function () { highlight(li); });
+  });
+  document.getElementById("reset").addEventListener("click", function () {
+    steps.forEach(function (li) { li.querySelector("input").checked = false; });
+    save(); refresh(); highlight(null);
+  });
+  refresh();
+
+  var PARTS = {
+    loud:   { cls: "avoid", title: "Loudspeaker Level Input", text: "Do not use this for the laptop. It is for speaker outputs such as a film projector or power amplifier, up to 10 volts, and cuts the level much more than the line inputs." },
+    posts:  { cls: "", title: "Shield and Signal binding posts", text: "For bare wires or banana plugs. Not needed for the laptop." },
+    rca:    { cls: "", title: "RCA pair", text: "Line-level input for a device with red and white RCA outputs, such as a DVD or CD player. Not needed for the laptop." },
+    mini:   { cls: "", title: "3.5 mm pair", text: "Line-level inputs for the paired RCA-to-mini cord. Each jack carries one channel. For a laptop headphone jack, use the yellow cord into the top STEREO / MONO jack." },
+    top:    { cls: "use", title: "Top STEREO / MONO jack", text: "The yellow cord's right-angle 1/4\" plug goes here. The box mixes left and right into one mono signal for the sound system." },
+    bottom: { cls: "", title: "Second STEREO / MONO jack", text: "A second 1/4\" line-level input. The working setup used the top jack." },
+    hum:    { cls: "", title: "HUM switch", text: "Connects or lifts the shield ground between the inputs and the output. Try both positions and leave it where the hum is lowest." },
+    vol:    { cls: "", title: "VOLUME knob", text: "Master level going to the sound system. Start at MIN before connecting, play the laptop, then raise slowly. About the middle worked with the laptop at 33%." }
+  };
+  var info = document.getElementById("partinfo");
+  var parts = Array.prototype.slice.call(document.querySelectorAll("#face .part"));
+  function show(g) {
+    var p = PARTS[g.getAttribute("data-part")];
+    if (!p) return;
+    parts.forEach(function (x) { x.classList.toggle("active", x === g); });
+    info.className = "partinfo" + (p.cls ? " " + p.cls : "");
+    info.innerHTML = "";
+    var h = document.createElement("h3"); h.textContent = p.title;
+    var t = document.createElement("p"); t.textContent = p.text;
+    info.appendChild(h); info.appendChild(t);
+  }
+  parts.forEach(function (g) {
+    g.addEventListener("click", function () { show(g); });
+    g.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); show(g); } });
+  });
+})();
+</script>
+</body>
+</html>
