@@ -9,7 +9,7 @@ A tested setup using the Emtech EJ-8 Multi-Input Adapter Box ("Crab Box"). An in
 ### Steps
 
 1. Turn the box's VOLUME knob to MIN before connecting anything.
-2. Set the laptop volume to 25%, so the box's volume knob cannot drive the system too loud.
+2. Set the laptop volume to 25%, as a precaution: if someone changes the audio controls, the sound still cannot get too loud.
 3. Laptop audio: yellow cord, 3.5 mm end into the laptop's headphone jack. The other end (right-angle 1/4" plug) goes into the top STEREO / MONO jack under Auxiliary Line Level Inputs. Do not use the Loudspeaker Level Input jack at top left.
 4. Box to sound system: the box's thick black cord ends in an XLR plug. Join it to the XLR extension cable (XLR-to-XLR coupling), which runs to the sound system's input.
 5. Turn the audio to max on the audio control panel on the wall. The box's VOLUME knob then does the adjusting.
